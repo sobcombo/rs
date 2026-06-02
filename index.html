@@ -90,8 +90,14 @@ gap:8px;
 }
 
 .smallBtn{
-padding:8px 12px;
-cursor:pointer;
+width:34px;
+height:34px;
+border-radius:50%;
+padding:0;
+font-size:13px;
+display:flex;
+align-items:center;
+justify-content:center;
 }
 
 .grid{
@@ -213,24 +219,31 @@ SOB ID REDE<b>M</b>PTION <b>S</b>YSTEM
 <select
 id="theme"
 onchange="changeTheme()"
+style="
+width:90px;
+height:38px;
+margin:0;
+"
 >
-<option value="system">System</option>
+<option value="system">Auto</option>
 <option value="light">Light</option>
 <option value="dark">Dark</option>
 </select>
 
 <button
 class="smallBtn"
-onclick="changePassword()"
+onclick="document.getElementById('passwordModal').style.display='block'"
+title="Change Password"
 >
-Password
+🔒
 </button>
 
 <button
 class="smallBtn"
 onclick="logout()"
+title="Logout"
 >
-Logout
+⎋
 </button>
 
 </div>
@@ -641,41 +654,12 @@ document.body.classList.remove("dark");
 
 }
 
-function changePassword(){
+function closePasswordModal(){
 
-const oldPassword =
-prompt("Old Password");
-
-if(!oldPassword) return;
-
-const newPassword =
-prompt("New Password");
-
-if(!newPassword) return;
-
-fetch(
-`${API}?action=changepassword&username=${currentUser.username}&oldPassword=${encodeURIComponent(oldPassword)}&newPassword=${encodeURIComponent(newPassword)}`
-)
-.then(r=>r.json())
-.then(result=>{
-
-if(result.success){
-
-showNotification(
-"Password Changed",
-"success"
-);
-
-}else{
-
-showNotification(
-"Wrong Password",
-"error"
-);
-
-}
-
-});
+document
+.getElementById("passwordModal")
+.style.display =
+"none";
 
 }
 async function exportCSV(){
@@ -855,7 +839,61 @@ document
 .innerHTML = html;
 
 }
+async function savePasswordChange(){
 
+const oldPassword =
+document.getElementById("oldPass").value;
+
+const newPassword =
+document.getElementById("newPass").value;
+
+const confirmPassword =
+document.getElementById("confirmPass").value;
+
+if(newPassword!==confirmPassword){
+
+showNotification(
+"Passwords Do Not Match",
+"error"
+);
+
+return;
+
+}
+
+const response =
+await fetch(
+`${API}?action=changepassword&username=${currentUser.username}&oldPassword=${encodeURIComponent(oldPassword)}&newPassword=${encodeURIComponent(newPassword)}`
+);
+
+const result =
+await response.json();
+
+if(result.success){
+
+document.getElementById(
+"oldPassStatus"
+).innerHTML =
+"✅ Correct Password";
+
+showNotification(
+"Password Changed",
+"success"
+);
+
+closePasswordModal();
+
+}
+else{
+
+document.getElementById(
+"oldPassStatus"
+).innerHTML =
+"❌ Wrong Password";
+
+}
+
+}
 async function saveRedemption(){
 let sobId =
 document.getElementById("sobId").value.trim();
@@ -921,30 +959,160 @@ result.message,
 }
 
 }
+window.onload = function () {
+
+// LOGIN ENTER KEY
 document
 .getElementById("password")
 .addEventListener(
 "keypress",
 function(e){
-
-if(e.key==="Enter"){
+if(e.key === "Enter"){
 login();
 }
+}
+);
 
-});
-
+// SOB ENTER KEY
 document
 .getElementById("sobId")
 .addEventListener(
 "keypress",
 function(e){
-
-if(e.key==="Enter"){
+if(e.key === "Enter"){
 saveRedemption();
 }
+}
+);
 
-});
+// NEW PASSWORD CHECK
+document
+.getElementById("newPass")
+.addEventListener(
+"input",
+function(){
+
+const value = this.value;
+
+if(value.length >= 6){
+document.getElementById("newPassStatus").innerHTML =
+"✅ Password OK";
+}
+else{
+document.getElementById("newPassStatus").innerHTML =
+"❌ Minimum 6 characters";
+}
+
+}
+);
+
+// CONFIRM PASSWORD CHECK
+document
+.getElementById("confirmPass")
+.addEventListener(
+"input",
+function(){
+
+const newPass =
+document.getElementById("newPass").value;
+
+const confirmPass =
+document.getElementById("confirmPass").value;
+
+if(
+newPass &&
+confirmPass &&
+newPass === confirmPass
+){
+document.getElementById("confirmPassStatus").innerHTML =
+"✅ Passwords Match";
+}
+else{
+document.getElementById("confirmPassStatus").innerHTML =
+"❌ Passwords Do Not Match";
+}
+
+}
+);
+
+};
 </script>
+<div
+id="passwordModal"
+style="
+display:none;
+position:fixed;
+inset:0;
+background:rgba(0,0,0,.4);
+z-index:9999;
+"
+>
 
+<div
+style="
+max-width:400px;
+margin:100px auto;
+background:var(--card);
+color:var(--text);
+padding:20px;
+border-radius:10px;
+"
+>
+
+<h3>Change Password</h3>
+
+<br>
+
+<div>
+
+<input
+id="oldPass"
+type="password"
+placeholder="Old Password"
+>
+
+<div id="oldPassStatus"></div>
+
+</div>
+
+<input
+id="newPass"
+type="password"
+placeholder="New Password"
+>
+
+<div id="newPassStatus"></div>
+
+<input
+id="confirmPass"
+type="password"
+placeholder="Confirm New Password"
+>
+
+<div id="confirmPassStatus"></div>
+
+<br>
+
+<div class="actionRow">
+
+<button
+style="flex:1"
+onclick="savePasswordChange()"
+>
+SAVE
+</button>
+
+<button
+style="flex:1"
+onclick="closePasswordModal()"
+>
+CANCEL
+</button>
+
+</div>
+
+</div>
+
+</div>
 </body>
 </html>
