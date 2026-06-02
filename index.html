@@ -236,7 +236,63 @@ Logout
 </div>
 
 </div>
+<div
+id="adminPanel"
+style="
+display:none;
+margin-bottom:20px;
+"
+>
 
+<div class="card">
+
+<h2>
+ADMIN PANEL
+</h2>
+
+<br>
+
+<div
+style="
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+"
+>
+
+<button onclick="loadDashboard()">
+Dashboard
+</button>
+
+<button onclick="loadUsers()">
+Users
+</button>
+
+<button onclick="loadProductsAdmin()">
+Products
+</button>
+
+<button onclick="searchSobPrompt()">
+Search SOB
+</button>
+
+<button onclick="exportCSV()">
+Export CSV
+</button>
+
+</div>
+
+<br>
+
+<div id="adminContent">
+
+Admin tools will appear here.
+
+</div>
+
+</div>
+
+</div>
 <div class="grid">
 
 <div class="card">
@@ -399,7 +455,11 @@ document.getElementById("userInfo").innerHTML =
 loadProducts();
 loadEntries();
 loadTotals();
+if(data.role=="ADMIN"){
 
+showAdminPanel();
+
+}
 }
 catch(err){
 
@@ -455,12 +515,18 @@ n.style.display = "none";
 },3000);
 
 }
-  function showAdminPanel(){
+function showAdminPanel(){
+
+document
+.getElementById("adminPanel")
+.style.display = "block";
 
 showNotification(
 "Admin Login",
 "success"
 );
+
+loadDashboard();
 
 }
 function playSuccessSound(){
@@ -652,6 +718,144 @@ a.download =
 a.click();
 
 }
+async function loadDashboard(){
+
+const response =
+await fetch(
+`${API}?action=dashboard`
+);
+
+const data =
+await response.json();
+
+document
+.getElementById("adminContent")
+.innerHTML =
+
+`
+<h3>Dashboard</h3>
+
+<br>
+
+<div class="statsBox">
+
+<b>Total Transactions:</b>
+${data.totalTransactions}
+
+<br><br>
+
+<b>Total Amount:</b>
+₹${data.totalAmount}
+
+</div>
+`;
+
+}
+async function loadUsers(){
+
+const response =
+await fetch(
+`${API}?action=getusers`
+);
+
+const users =
+await response.json();
+
+let html =
+
+`
+<h3>User Management</h3>
+
+<br>
+
+<table>
+
+<tr>
+
+<th>User</th>
+<th>Department</th>
+<th>Active</th>
+<th>Role</th>
+
+</tr>
+`;
+
+users.forEach(u=>{
+
+html +=
+
+`
+<tr>
+
+<td>${u.username}</td>
+
+<td>${u.department}</td>
+
+<td>${u.active}</td>
+
+<td>${u.role}</td>
+
+</tr>
+`;
+
+});
+
+html += "</table>";
+
+document
+.getElementById("adminContent")
+.innerHTML = html;
+
+}
+async function searchSobPrompt(){
+
+const sobId =
+prompt("Enter SOB ID");
+
+if(!sobId) return;
+
+const response =
+await fetch(
+`${API}?action=search&sobId=${encodeURIComponent(sobId)}`
+);
+
+const rows =
+await response.json();
+
+let html =
+"<h3>SOB Search Result</h3><br>";
+
+rows.forEach(r=>{
+
+html +=
+`
+<div class="statsBox">
+
+${r.time}
+
+<br>
+
+${r.department}
+
+<br>
+
+${r.product}
+
+<br>
+
+${r.username}
+
+</div>
+`;
+
+});
+
+document
+.getElementById("adminContent")
+.innerHTML = html;
+
+}
+
 async function saveRedemption(){
 let sobId =
 document.getElementById("sobId").value.trim();
