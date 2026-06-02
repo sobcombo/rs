@@ -369,23 +369,6 @@ err.message
 
 }
 
-}
-currentUser = data;
-
-document.getElementById("loginScreen").style.display="none";
-document.getElementById("mainScreen").style.display="block";
-
-document.getElementById("userInfo").innerHTML =
-`
-<b>User:</b> ${data.username}<br>
-<b>Department:</b> ${data.department}
-`;
-
-loadProducts();
-loadEntries();
-
-}
-
 async function loadProducts(){
 
 const response =
