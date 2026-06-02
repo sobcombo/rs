@@ -18,7 +18,33 @@ padding:0;
 box-sizing:border-box;
 font-family:'Arimo',sans-serif;
 }
+#notification{
+position:fixed;
+top:15px;
+right:15px;
+padding:12px 18px;
+border-radius:6px;
+display:none;
+z-index:9999;
+font-weight:bold;
+}
 
+.success{
+background:#22c55e;
+color:#fff;
+}
+
+.error{
+background:#ef4444;
+color:#fff;
+}
+
+.statsBox{
+margin-bottom:15px;
+padding:10px;
+border:1px solid var(--border);
+border-radius:6px;
+}
 :root{
 --bg:#ffffff;
 --text:#111111;
@@ -54,7 +80,7 @@ margin-bottom:25px;
 .title{
 text-align:center;
 font-size:28px;
-font-weight:bold;
+font-weight:normal;
 flex:1;
 }
 
@@ -130,7 +156,7 @@ gap:10px;
 </head>
 
 <body>
-
+<div id="notification"></div>
 <div id="loginScreen">
 
 <div style="
@@ -218,7 +244,21 @@ Logout
 <div id="userInfo"></div>
 
 <br>
+<div class="statsBox">
 
+<div id="lastRedeemed">
+Last Redeemed: -
+</div>
+
+<div id="userTotal">
+My Today: 0
+</div>
+
+<div id="deptTotal">
+Department Today: 0
+</div>
+
+</div>
 <input
 id="sobId"
 placeholder="SOB ID"
@@ -370,7 +410,43 @@ err.message
 }
 
 }
+function showNotification(message,type){
 
+const n =
+document.getElementById("notification");
+
+n.innerHTML = message;
+
+n.className = type;
+
+n.style.display = "block";
+
+setTimeout(()=>{
+
+n.style.display = "none";
+
+},3000);
+
+}
+function playSuccessSound(){
+
+const audio =
+new Audio(
+"https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg"
+);
+
+audio.play();
+
+}
+function formatSobId(value){
+
+value =
+value.replace(/[^0-9]/g,'');
+
+return "SOB" +
+value.padStart(9,"0");
+
+}
 async function loadProducts(){
 
 const response =
@@ -430,7 +506,9 @@ sobId.value="";
 product.value="";
 pax.value="";
 amount.value="";
-
+document
+.getElementById("sobId")
+.focus();
 }
 
 function logout(){
@@ -464,14 +542,63 @@ document.body.classList.remove("dark");
 
 function changePassword(){
 
-alert(
-"Password screen will be added next."
+const oldPassword =
+prompt("Old Password");
+
+if(!oldPassword) return;
+
+const newPassword =
+prompt("New Password");
+
+if(!newPassword) return;
+
+fetch(
+`${API}?action=changepassword&username=${currentUser.username}&oldPassword=${encodeURIComponent(oldPassword)}&newPassword=${encodeURIComponent(newPassword)}`
+)
+.then(r=>r.json())
+.then(result=>{
+
+if(result.success){
+
+showNotification(
+"Password Changed",
+"success"
+);
+
+}else{
+
+showNotification(
+"Wrong Password",
+"error"
 );
 
 }
 
-async function saveRedemption(){
+});
 
+}
+
+async function saveRedemption(){
+let sobId =
+document.getElementById("sobId").value.trim();
+
+if(!sobId){
+
+showNotification(
+"Enter SOB ID",
+"error"
+);
+
+return;
+
+}
+
+if(!sobId.startsWith("SOB")){
+
+sobId =
+formatSobId(sobId);
+
+}
 const sobId =
 document.getElementById("sobId").value.trim();
 
@@ -501,15 +628,54 @@ await response.json();
 
 if(result.success){
 
-alert("Saved Successfully");
+showNotification(
+"Saved Successfully",
+"success"
+);
+
+playSuccessSound();
+
+document.getElementById(
+"lastRedeemed"
+).innerHTML =
+"Last Redeemed: " + sobId;
+document
+.getElementById("password")
+.addEventListener(
+"keypress",
+function(e){
+
+if(e.key==="Enter"){
+
+login();
+
+}
+
+});
+document
+.getElementById("sobId")
+.addEventListener(
+"keypress",
+function(e){
+
+if(e.key==="Enter"){
+
+saveRedemption();
+
+}
+
+});
+
 
 resetForm();
 loadEntries();
 
 }
 else{
-
-alert(result.message);
+showNotification(
+result.message,
+"error"
+);
 
 }
 
