@@ -417,7 +417,8 @@ document.getElementById("notification");
 
 n.innerHTML = message;
 
-n.className = type;
+n.className = "";
+n.classList.add(type);
 
 n.style.display = "block";
 
@@ -599,15 +600,6 @@ sobId =
 formatSobId(sobId);
 
 }
-const sobId =
-document.getElementById("sobId").value.trim();
-
-if(!sobId){
-
-alert("Enter SOB ID");
-return;
-
-}
 
 const product =
 document.getElementById("product").value;
@@ -634,39 +626,6 @@ showNotification(
 );
 
 playSuccessSound();
-
-document.getElementById(
-"lastRedeemed"
-).innerHTML =
-"Last Redeemed: " + sobId;
-document
-.getElementById("password")
-.addEventListener(
-"keypress",
-function(e){
-
-if(e.key==="Enter"){
-
-login();
-
-}
-
-});
-document
-.getElementById("sobId")
-.addEventListener(
-"keypress",
-function(e){
-
-if(e.key==="Enter"){
-
-saveRedemption();
-
-}
-
-});
-
-
 resetForm();
 loadEntries();
 
@@ -680,7 +639,29 @@ result.message,
 }
 
 }
+document
+.getElementById("password")
+.addEventListener(
+"keypress",
+function(e){
 
+if(e.key==="Enter"){
+login();
+}
+
+});
+
+document
+.getElementById("sobId")
+.addEventListener(
+"keypress",
+function(e){
+
+if(e.key==="Enter"){
+saveRedemption();
+}
+
+});
 </script>
 
 </body>
