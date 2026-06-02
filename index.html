@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>SOB ID REDEMPTION SYSTEM</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link
+href="https://fonts.googleapis.com/css2?family=Arimo:wght@400;700&display=swap"
+rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Arimo',sans-serif;
+}
+
+:root{
+--bg:#ffffff;
+--text:#111111;
+--card:#f7f7f7;
+--border:#dcdcdc;
+--button:#111111;
+--buttonText:#ffffff;
+}
+
+body.dark{
+--bg:#111111;
+--text:#ffffff;
+--card:#1f1f1f;
+--border:#333333;
+--button:#ffffff;
+--buttonText:#111111;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+padding:20px;
+transition:.2s;
+}
+
+.topbar{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:25px;
+}
+
+.title{
+text-align:center;
+font-size:28px;
+font-weight:bold;
+flex:1;
+}
+
+.controls{
+display:flex;
+gap:8px;
+}
+
+.smallBtn{
+padding:8px 12px;
+cursor:pointer;
+}
+
+.grid{
+display:grid;
+grid-template-columns:320px 1fr;
+gap:20px;
+}
+
+.card{
+background:var(--card);
+border:1px solid var(--border);
+padding:15px;
+border-radius:8px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-bottom:12px;
+font-size:15px;
+}
+
+button{
+padding:12px;
+cursor:pointer;
+border:none;
+background:var(--button);
+color:var(--buttonText);
+}
+
+.actionRow{
+display:flex;
+gap:10px;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+border:1px solid var(--border);
+padding:8px;
+font-size:13px;
+}
+
+@media(max-width:900px){
+
+.grid{
+grid-template-columns:1fr;
+}
+
+.topbar{
+flex-direction:column;
+gap:10px;
+}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div id="loginScreen">
+
+<div style="
+max-width:380px;
+margin:auto;
+margin-top:100px;
+">
+
+<h1 style="
+text-align:center;
+margin-bottom:30px;
+">
+
+SOB REDE<b>M</b>PTION<br>
+<b>S</b>YSTEM
+
+</h1>
+
+<input
+id="username"
+placeholder="Username"
+>
+
+<input
+id="password"
+type="password"
+placeholder="Password"
+>
+
+<button
+style="width:100%;"
+onclick="login()"
+>
+LOGIN
+</button>
+
+</div>
+
+</div>
+
+<div
+id="mainScreen"
+style="display:none;"
+>
+
+<div class="topbar">
+
+<div class="title">
+SOB ID REDE<b>M</b>PTION <b>S</b>YSTEM
+</div>
+
+<div class="controls">
+
+<select
+id="theme"
+onchange="changeTheme()"
+>
+<option value="system">System</option>
+<option value="light">Light</option>
+<option value="dark">Dark</option>
+</select>
+
+<button
+class="smallBtn"
+onclick="changePassword()"
+>
+Password
+</button>
+
+<button
+class="smallBtn"
+onclick="logout()"
+>
+Logout
+</button>
+
+</div>
+
+</div>
+
+<div class="grid">
+
+<div class="card">
+
+<div id="userInfo"></div>
+
+<br>
+
+<input
+id="sobId"
+placeholder="SOB ID"
+>
+
+<select id="product">
+<option value="">
+Select Product (Optional)
+</option>
+</select>
+
+<input
+id="pax"
+type="number"
+placeholder="Pax (Optional)"
+>
+
+<input
+id="amount"
+type="number"
+placeholder="Amount (Optional)"
+>
+
+<div class="actionRow">
+
+<button
+style="flex:1;"
+onclick="saveRedemption()"
+>
+SAVE
+</button>
+
+<button
+style="flex:1;"
+onclick="resetForm()"
+>
+RESET
+</button>
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h3>
+Last 50 Department Entries
+</h3>
+
+<br>
+
+<div style="overflow:auto;">
+
+<table>
+
+<thead>
+
+<tr>
+<th>SOB ID</th>
+<th>Product</th>
+<th>Pax</th>
+<th>Amount</th>
+<th>User</th>
+</tr>
+
+</thead>
+
+<tbody id="entriesBody">
+
+<tr>
+<td colspan="5">
+No Entries
+</td>
+</tr>
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const API =
+"https://script.google.com/macros/s/AKfycbwGaQ9ExL5eNnmndeLAmaFxVKNaunmUs96ineXhZ-b43MmhUMoAj3gkHlw3ct36VjkH/exec";
+
+let currentUser = null;
+
+async function login(){
+
+const username =
+document.getElementById("username").value;
+
+const password =
+document.getElementById("password").value;
+
+const response =
+await fetch(
+`${API}?action=login&username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`
+);
+
+const data =
+await response.json();
+
+if(!data.success){
+
+alert("Invalid Login");
+return;
+
+}
+
+currentUser = data;
+
+document.getElementById("loginScreen").style.display="none";
+document.getElementById("mainScreen").style.display="block";
+
+document.getElementById("userInfo").innerHTML =
+`
+<b>User:</b> ${data.username}<br>
+<b>Department:</b> ${data.department}
+`;
+
+loadProducts();
+loadEntries();
+
+}
+
+async function loadProducts(){
+
+const response =
+await fetch(
+`${API}?action=products&department=${encodeURIComponent(currentUser.department)}`
+);
+
+const products =
+await response.json();
+
+const select =
+document.getElementById("product");
+
+products.forEach(p=>{
+
+select.innerHTML +=
+`<option>${p}</option>`;
+
+});
+
+}
+
+async function loadEntries(){
+
+const response =
+await fetch(
+`${API}?action=entries&department=${encodeURIComponent(currentUser.department)}`
+);
+
+const rows =
+await response.json();
+
+const body =
+document.getElementById("entriesBody");
+
+body.innerHTML="";
+
+rows.forEach(r=>{
+
+body.innerHTML += `
+<tr>
+<td>${r.sobId}</td>
+<td>${r.product||""}</td>
+<td>${r.pax||""}</td>
+<td>${r.amount||""}</td>
+<td>${r.username}</td>
+</tr>
+`;
+
+});
+
+}
+
+function resetForm(){
+
+sobId.value="";
+product.value="";
+pax.value="";
+amount.value="";
+
+}
+
+function logout(){
+
+location.reload();
+
+}
+
+function changeTheme(){
+
+const mode =
+theme.value;
+
+if(mode==="dark"){
+
+document.body.classList.add("dark");
+
+}
+else if(mode==="light"){
+
+document.body.classList.remove("dark");
+
+}
+else{
+
+document.body.classList.remove("dark");
+
+}
+
+}
+
+function changePassword(){
+
+alert(
+"Password screen will be added next."
+);
+
+}
+
+async function saveRedemption(){
+
+const sobId =
+document.getElementById("sobId").value.trim();
+
+if(!sobId){
+
+alert("Enter SOB ID");
+return;
+
+}
+
+const product =
+document.getElementById("product").value;
+
+const pax =
+document.getElementById("pax").value;
+
+const amount =
+document.getElementById("amount").value;
+
+const response =
+await fetch(
+`${API}?action=save&sobId=${encodeURIComponent(sobId)}&department=${encodeURIComponent(currentUser.department)}&product=${encodeURIComponent(product)}&pax=${encodeURIComponent(pax)}&username=${encodeURIComponent(currentUser.username)}&amount=${encodeURIComponent(amount)}`
+);
+
+const result =
+await response.json();
+
+if(result.success){
+
+alert("Saved Successfully");
+
+resetForm();
+loadEntries();
+
+}
+else{
+
+alert(result.message);
+
+}
+
+}
+
+</script>
+
+</body>
+</html>
