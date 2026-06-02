@@ -384,7 +384,9 @@ return;
 }
 
 currentUser = data;
-
+if(currentUser.role=="ADMIN"){
+  showAdminPanel();
+}
 document.getElementById("loginScreen").style.display="none";
 document.getElementById("mainScreen").style.display="block";
 
@@ -393,9 +395,10 @@ document.getElementById("userInfo").innerHTML =
 <b>User:</b> ${data.username}<br>
 <b>Department:</b> ${data.department}
 `;
-
+  
 loadProducts();
 loadEntries();
+loadTotals();
 
 }
 catch(err){
@@ -408,6 +411,29 @@ err.message
 );
 
 }
+
+}
+async function loadTotals(){
+
+const response =
+await fetch(
+`${API}?action=totals&department=${encodeURIComponent(currentUser.department)}&username=${encodeURIComponent(currentUser.username)}`
+);
+
+const totals =
+await response.json();
+
+document.getElementById(
+"userTotal"
+).innerHTML =
+"My Today: " +
+totals.userTotal;
+
+document.getElementById(
+"deptTotal"
+).innerHTML =
+"Department Today: " +
+totals.deptTotal;
 
 }
 function showNotification(message,type){
@@ -427,6 +453,14 @@ setTimeout(()=>{
 n.style.display = "none";
 
 },3000);
+
+}
+  function showAdminPanel(){
+
+showNotification(
+"Admin Login",
+"success"
+);
 
 }
 function playSuccessSound(){
@@ -578,7 +612,46 @@ showNotification(
 });
 
 }
+async function exportCSV(){
 
+const response =
+await fetch(
+`${API}?action=export`
+);
+
+const rows =
+await response.json();
+
+let csv =
+"Time,SOB ID,Department,Product,Pax,User,Amount\n";
+
+rows.forEach(r=>{
+
+csv +=
+`${r.time},${r.sobId},${r.department},${r.product},${r.pax},${r.username},${r.amount}\n`;
+
+});
+
+const blob =
+new Blob(
+[csv],
+{
+type:"text/csv"
+}
+);
+
+const a =
+document.createElement("a");
+
+a.href =
+URL.createObjectURL(blob);
+
+a.download =
+"SOB_Transactions.csv";
+
+a.click();
+
+}
 async function saveRedemption(){
 let sobId =
 document.getElementById("sobId").value.trim();
@@ -626,8 +699,13 @@ showNotification(
 );
 
 playSuccessSound();
+  document.getElementById(
+"lastRedeemed"
+).innerHTML =
+"Last Redeemed: " + sobId;
 resetForm();
 loadEntries();
+loadTotals();
 
 }
 else{
